@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using PortfolioTracker.Data.Migrations;
 using PortfolioTracker.Data.Migrations.Services;
 using PortfolioTracker.Data.Models;
-using PortfolioTracker.WebApp.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -19,11 +18,13 @@ builder.Services.AddTransient<ISeedService, SeedService>();
 
 
 // Database Context
-var connStr = builder.Configuration.GetConnectionString("portfoliodb");
+const string PostgresSqlDatabase = @"postgres-database";
+
+var connStr = builder.Configuration.GetConnectionString(PostgresSqlDatabase);
 builder.Services.AddDbContextPool<PortfolioContext>(options =>
     options.UseNpgsql(connStr, sqlOptions =>
     {
-        sqlOptions.MigrationsAssembly("PortfolioTracker.Data.Migrations");
+        sqlOptions.MigrationsAssembly(@"PortfolioTracker.Data.Migrations");
     }));
 
 builder.Services.AddTransient<IPortfolioContext>(sr  => sr.GetRequiredService<PortfolioContext>());

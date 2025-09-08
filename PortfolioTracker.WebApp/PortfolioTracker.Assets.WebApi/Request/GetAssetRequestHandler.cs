@@ -4,7 +4,7 @@ using PortfolioTracker.Assets.WebApi.Models;
 using PortfolioTracker.Assets.WebApp.Extensions;
 using PortfolioTracker.Data.Models;
 
-namespace PortfolioTracker.Assets.WebApp.Requests;
+namespace PortfolioTracker.Assets.WebApi.Request;
 
 public static class GetAssetRequestExtensions
 {
@@ -57,10 +57,10 @@ public sealed class GetAssetRequestHandler : IRequestHandler<GetAssetRequest, As
             TickerSymbol = assetItem.TickerSymbol,
             ExchangeCode = assetItem.Exchange.GetCode(),
             ExchangeName = assetItem.Exchange.GetName(),
-            ExchangeCountryCode = assetItem.Exchange.CountryCode,
+            ExchangeCountryCode = assetItem.Exchange?.CountryCode ?? string.Empty,
             CurrencyCode = assetItem.CurrencyCode,
-            CurrencyName = assetItem.Currency.Name,
-            CurrencySymbol = assetItem.Currency.Symbol,
+            CurrencyName = assetItem.Currency?.Name ?? string.Empty,
+            CurrencySymbol = assetItem.Currency?.Symbol ?? string.Empty,
             Name = assetItem.Name,
             Description = assetItem.Description,
             Isin = assetItem.Isin,

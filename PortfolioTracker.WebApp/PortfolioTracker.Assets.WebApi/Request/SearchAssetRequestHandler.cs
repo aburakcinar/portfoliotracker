@@ -6,7 +6,7 @@ using PortfolioTracker.Assets.WebApi.Models;
 using PortfolioTracker.Data.Models;
 using PortfolioTracker.Assets.WebApp.Extensions;
 
-namespace PortfolioTracker.Assets.WebApp.Requests;
+namespace PortfolioTracker.Assets.WebApi.Request;
 
 public static class SearchAssetRequestExtensions
 {
@@ -67,10 +67,10 @@ public sealed class
             .Where(x => !request.AssetType.HasValue || x.AssetType == request.AssetType)
             .Where(x =>
                 string.IsNullOrEmpty(searchString) ||
-                (x.Name.ToLower().Contains(searchString) ||
-                 x.TickerSymbol.ToLower().Contains(searchString) ||
-                 x.Isin.ToLower().Contains(searchString) ||
-                 x.Wkn.ToLower().Contains(searchString)))
+                x.Name.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
+                 x.TickerSymbol.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
+                 x.Isin.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
+                 x.Wkn.Contains(searchString, StringComparison.CurrentCultureIgnoreCase))
             .OrderByDescending(x => x.Created)
             .Skip(request.PageIndex * request.PageSize)
             .Take(request.PageSize)
@@ -82,10 +82,10 @@ public sealed class
             TickerSymbol = x.TickerSymbol,
             ExchangeCode = x.Exchange.GetCode(),
             ExchangeName = x.Exchange.GetName(),
-            ExchangeCountryCode = x.Exchange.CountryCode,
+            ExchangeCountryCode = x.Exchange?.CountryCode ?? string.Empty,
             CurrencyCode = x.CurrencyCode,
-            CurrencyName = x.Currency.Name,
-            CurrencySymbol = x.Currency.Symbol,
+            CurrencyName = x.Currency?.Name ?? string.Empty,
+            CurrencySymbol = x.Currency?.Symbol ?? string.Empty,
             Name = x.Name,
             Isin = x.Isin,
             Wkn = x.Wkn,

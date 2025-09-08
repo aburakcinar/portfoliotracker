@@ -15,8 +15,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
 
 // Register DbContext
+const string PostgresSqlDatabase = @"postgres-database";
+
 builder.Services.AddDbContext<PortfolioContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("portfoliodb")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString(PostgresSqlDatabase)));
 builder.Services.AddScoped<IPortfolioContext, PortfolioContext>();
 
 var app = builder.Build();

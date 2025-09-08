@@ -3,28 +3,32 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 #region <FinanceData PostgreSQL service>
 
-var financeUsername = builder.AddParameter(@"finance-db-username", secret: true);
-var financePassword = builder.AddParameter(@"finance-db-password", secret: true);
-var financeDatabasePath = builder.AddParameter(@"finance-db-data-path", secret: true);
-var financeDatabaseName = builder.AddParameter(@"finance-db-database-name", secret: true);
+//var financeUsername = builder.AddParameter(@"finance-db-username", secret: true);
+//var financePassword = builder.AddParameter(@"finance-db-password", secret: true);
+//var financeDatabasePath = builder.AddParameter(@"finance-db-data-path", secret: true);
+//var financeDatabaseName = builder.AddParameter(@"finance-db-database-name", secret: true);
 
-var financePsqlService = builder
-    .AddPostgres(@"financedbserver", financeUsername, financePassword)
-    .WithImage(@"timescale/timescaledb:latest-pg14")
-    .PublishAsConnectionString()
-    .WithDataBindMount(financeDatabasePath.Resource.Value, isReadOnly: false);
+//var financePsqlService = builder
+//    .AddPostgres(@"financedbserver", financeUsername, financePassword)
+//    .WithImage(@"timescale/timescaledb:latest-pg14")
+//    .PublishAsConnectionString()
+//    .WithDataBindMount(financeDatabasePath.Resource.Value, isReadOnly: false);
 
-var financePsqlDatabase = financePsqlService
-    .AddDatabase(@"financedb", databaseName: financeDatabaseName.Resource.Value);
+//var financePsqlDatabase = financePsqlService
+//    .AddDatabase(@"financedb", databaseName: financeDatabaseName.Resource.Value);
 
-var financedbmigrationService = builder
-    .AddProject<Projects.Finance_Data_Migrations>(@"financedb-migrations")
-    .WithReference(financePsqlDatabase)
-    .WaitFor(financePsqlDatabase);
+//var financedbmigrationService = builder
+//    .AddProject<Projects.Finance_Data_Migrations>(@"financedb-migrations")
+//    .WithReference(financePsqlDatabase)
+//    .WaitFor(financePsqlDatabase);
 
 #endregion 
 
 #region <PostgreSQL service>
+
+const string PostgresSqlServer = @"postgres-server";
+const string PostgresSqlDatabase = @"postgres-database";
+const string PostgresSqlMigrations = @"postgres-migrations";
 
 var username = builder.AddParameter(@"portfolio-tracker-db-username", secret: true);
 var password = builder.AddParameter(@"portfolio-tracker-db-password", secret: true);
@@ -32,17 +36,19 @@ var databasePath = builder.AddParameter(@"portfolio-tracker-db-data-path", secre
 var databaseName = builder.AddParameter(@"portfolio-tracker-db-database-name", secret: true);
 
 var portfolioPsqlService = builder
-    .AddPostgres(@"portfoliodbserver", username, password)
+    .AddPostgres(PostgresSqlServer, username, password)
     .PublishAsConnectionString()
     .WithPgAdmin(pgAdmin => pgAdmin.WithHostPort(5050))
     .WithDataBindMount(databasePath.Resource.Value, isReadOnly: false);
 
 var portfolioPsqlDatabase = portfolioPsqlService
-    .AddDatabase(@"portfoliodb", databaseName: databaseName.Resource.Value);
+    .AddDatabase(PostgresSqlDatabase, databaseName: databaseName.Resource.Value);
 
 var portfoliodbmigrationService = builder
-    .AddProject<Projects.PortfolioTracker_Data_Migrations>(@"portfoliodb-migrations")
+    .AddProject<Projects.PortfolioTracker_Data_Migrations>(PostgresSqlMigrations)
+    .WithReference(portfolioPsqlService)
     .WithReference(portfolioPsqlDatabase)
+    .WaitFor(portfolioPsqlService)
     .WaitFor(portfolioPsqlDatabase);
 
 #endregion
@@ -101,6 +107,6 @@ var gateway = builder
 
 #endregion
 
-builder.AddProject<Projects.PortfolioTracker_Portfolio_WebApi>("portfoliotracker-portfolio-webapi");
+//builder.AddProject<Projects.PortfolioTracker_Portfolio_WebApi>("portfoliotracker-portfolio-webapi");
 
 builder.Build().Run();

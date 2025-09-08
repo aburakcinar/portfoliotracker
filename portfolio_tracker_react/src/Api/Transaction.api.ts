@@ -59,7 +59,5 @@ export const draftImportTransactionsFromFileApi = async (command: ImportTransact
     }
   });
 
-  console.log(response.data);
-
   return response.data;
 };

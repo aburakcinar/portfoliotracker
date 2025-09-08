@@ -61,16 +61,16 @@ export const AssetViewDescriptionControl: React.FC<
         <div className="flex flex-row w-full">
           <label className="grow ">About</label>
           {!editing && (
-            <button className="grow-0" onClick={(_) => setEditing(true)}>
+            <button className="grow-0" onClick={(_) => setEditing(true)} title="Edit">
               <PencilIcon className="size-5 hover:text-green dark:hover:text-green" />
             </button>
           )}
           {editing && (
             <>
-              <button className="grow-0" onClick={(_) => onUpdateHandler()}>
+              <button className="grow-0" onClick={(_) => onUpdateHandler()} title="Update">
                 <CheckIcon className="size-6 text-green dark:text-green hover:text-green/60 dark:hover:text-green/60" />
               </button>
-              <button className="grow-0" onClick={(_) => setEditing(false)}>
+              <button className="grow-0" onClick={(_) => setEditing(false)} title="Cancel">
                 <XMarkIcon className="size-6 text-red-700 dark:text-red-700  hover:text-red-500 dark:hover:text-red-500" />
               </button>
             </>

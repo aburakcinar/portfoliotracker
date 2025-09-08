@@ -23,7 +23,7 @@ public static class ListAllPortfoliosEndpointExtensions
 public sealed class ListAllPortfoliosRequest : IRequest<IEnumerable<PortfolioModel>>
 {
 }
-
+ 
 public sealed class ListAllPortfoliosRequestHandler : IRequestHandler<ListAllPortfoliosRequest, IEnumerable<PortfolioModel>>
 {
     private readonly IPortfolioContext m_context;

@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortfolioTracker.Imports.Currency", "PortfolioTracker.Imports.Currency\PortfolioTracker.Imports.Currency.csproj", "{3471A6FA-4026-48B9-B7E9-224270228346}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortfolioTracker.Imports.Currency.WebApi", "PortfolioTracker.Imports.Currency.WebApi\PortfolioTracker.Imports.Currency.WebApi.csproj", "{7ECA6890-38DC-4AD3-9704-E4A320B9ADCD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3471A6FA-4026-48B9-B7E9-224270228346}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3471A6FA-4026-48B9-B7E9-224270228346}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3471A6FA-4026-48B9-B7E9-224270228346}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3471A6FA-4026-48B9-B7E9-224270228346}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7ECA6890-38DC-4AD3-9704-E4A320B9ADCD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7ECA6890-38DC-4AD3-9704-E4A320B9ADCD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7ECA6890-38DC-4AD3-9704-E4A320B9ADCD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7ECA6890-38DC-4AD3-9704-E4A320B9ADCD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

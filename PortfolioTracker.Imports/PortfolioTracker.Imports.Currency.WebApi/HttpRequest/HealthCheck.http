@@ -1,0 +1,15 @@
+
+### Import Daily Currency Rates
+GET http://localhost:5189/api/import/health
+Content-Type: application/json
+
+# No request body needed as the endpoint doesn't require any input parameters
+
+### 
+
+# Response will contain:
+# {
+#   "importedCount": number,
+#   "totalCount": number,
+#   "date": "YYYY-MM-DD"
+# }

@@ -9,9 +9,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Placeholder>());
 
+const string PostgresSqlDatabase = @"postgres-database";
+
 builder.Services
     .AddDbContext<PortfolioContext>(options => options
-        .UseNpgsql(builder.Configuration.GetConnectionString(@"portfoliodb"))
+        .UseNpgsql(builder.Configuration.GetConnectionString(PostgresSqlDatabase))
     );
 
 builder.Services.AddTransient<IPortfolioContext>(x => x.GetRequiredService<PortfolioContext>());

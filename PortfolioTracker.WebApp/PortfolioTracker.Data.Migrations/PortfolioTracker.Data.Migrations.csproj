@@ -7,7 +7,7 @@
 		<UserSecretsId>dotnet-PortfolioTracker.Data.Migrations-0fd21ff5-50d9-4170-a060-40b6e84a1a23</UserSecretsId>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<!-- Make build happy with generated migrations -->
-		<NoWarn>$(NoWarn);IDE0161;IDE0005</NoWarn>
+		<NoWarn>$(NoWarn);IDE0161;IDE0005;IDE0290</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

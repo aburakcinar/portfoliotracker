@@ -173,7 +173,7 @@ public class Portfolio
 
     [MaxLength(255)] public string Description { get; set; } = string.Empty;
 
-    public List<Holding> Holdings { get; set; } = new();
+    public List<Holding> Holdings { get; set; } = [];
 
     public bool IsDefault { get; set; }
 
@@ -276,9 +276,9 @@ public class BankAccount
 
     public DateTime Created { get; set; }
 
-    public List<BankAccountTransactionGroup> TransactionGroups { get; set; } = new();
+    public List<BankAccountTransactionGroup> TransactionGroups { get; set; } = [];
 
-    public List<Portfolio> Portfolios { get; set; } = new();
+    public List<Portfolio> Portfolios { get; set; } = [];
 }
 
 public enum TransactionGroupState
@@ -295,7 +295,7 @@ public class BankAccountTransactionGroup
 
     [MaxLength(100)] public string ReferenceNo { get; set; } = string.Empty;
 
-    public List<BankAccountTransaction> Transactions { get; set; } = new();
+    public List<BankAccountTransaction> Transactions { get; set; } = [];
 
     [MaxLength(255)] public string Description { get; set; } = string.Empty;
 
@@ -335,7 +335,6 @@ public enum TransactionType
     Fee = 3,
 }
 
-[SuppressMessage("ReSharper", "InconsistentNaming")]
 public static class TransactionActionTypes
 {
     [Display(Name = "Deposit", Description = "Deposit to target account")]

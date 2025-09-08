@@ -24,7 +24,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\FinanceData\Finance.Data.Migrations\Finance.Data.Migrations.csproj" />
 		<ProjectReference Include="..\PortfolioTracker.Assets.WebApi\PortfolioTracker.Assets.WebApi.csproj" />
 		<ProjectReference Include="..\PortfolioTracker.BankAccount.WebApi\PortfolioTracker.BankAccount.WebApi.csproj" />
 		<ProjectReference Include="..\PortfolioTracker.Data.Migrations\PortfolioTracker.Data.Migrations.csproj" />

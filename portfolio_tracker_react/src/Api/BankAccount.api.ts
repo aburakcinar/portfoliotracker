@@ -75,3 +75,13 @@ export const deleteBankAccountApi = async (
 
   return response.data;
 };
+
+export const getBankAccountTotalCreditApi = async (
+  bankAccountId: string
+): Promise<number> => {
+  const response = await api.get<number>(
+    `/bankaccount/total-credit/${bankAccountId}`
+  );
+
+  return response.data;
+};

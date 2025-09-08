@@ -46,7 +46,7 @@ public sealed class ImportBankAccountItem
 
 public sealed class ImportBankAccountsCommand : IRequest<bool>
 {
-    public ImportBankAccountItem[] Items { get; init; }
+    public ImportBankAccountItem[] Items { get; init; } = [];
 
     public bool Override { get; init; } = false;
 }

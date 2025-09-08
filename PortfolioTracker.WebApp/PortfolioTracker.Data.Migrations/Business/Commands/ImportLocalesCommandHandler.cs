@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using PortfolioTracker.Data.Migrations.Services;
 using PortfolioTracker.Data.Models;
-using PortfolioTracker.WebApp.Services;
 
 namespace PortfolioTracker.Data.Migrations.Business.Commands;
 
@@ -35,16 +35,17 @@ public sealed class ImportLocalesCommandHandler : IRequestHandler<ImportLocalesC
                 .Select(x => x.LocaleCode)
                 .ToListAsync(cancellationToken);
 
-            var itemsToImport = itemsToImportAll
+            var itemsToImport = itemsToImportAll?
                 .Where(x => !itemsExists.Contains(x.Locale))
                 .Select(Map)
-                .ToArray();
+                .ToArray() ?? [];
 
             m_context.Locales.AddRange(itemsToImport);
 
             var result = await m_context.SaveChangesAsync(cancellationToken);
 
-            m_logger.LogInformation($@"End importing Locales with {result} items.");
+            string message = $@"End importing Locales with {result} items.";
+            m_logger.LogInformation(message: message);
 
             return result > 0;
         }

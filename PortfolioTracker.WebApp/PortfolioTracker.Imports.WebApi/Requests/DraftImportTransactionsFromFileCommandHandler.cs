@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PortfolioTracker.Data.Models;
-using PortfolioTracker.Imports.WebApi.Models;
 using PortfolioTracker.Imports.WebApi.Services;
 
 namespace PortfolioTracker.Imports.WebApi.Requests;
@@ -57,7 +56,7 @@ public sealed class DraftImportTransactionsFromFileCommandHandler : IRequestHand
 
         if (bankAccount == null)
         {
-            return Enumerable.Empty<BankAccountTransactionGroupModel>();
+            return [];
         }
 
         // Process the file

@@ -61,16 +61,17 @@ export const DisplayItem: React.FC<IDisplayItemProps> = (props) => {
               <button
                 className="opacity-0 hover:opacity-100"
                 onClick={(_) => setEditMode(true)}
+                title="Edit"
               >
                 <PencilIcon className="size-5" />
               </button>
             )}
             {editMode && (
               <>
-                <button className="" onClick={onEditHandler}>
+                <button className="" onClick={onEditHandler} title="Update">
                   <CheckIcon className="size-6 text-green dark:text-green hover:text-green/60 dark:hover:text-green/60" />
                 </button>
-                <button className="" onClick={(_) => setEditMode(false)}>
+                <button className="" onClick={(_) => setEditMode(false)} title="Cancel">
                   <XMarkIcon className="size-6 text-red-700 dark:text-red-700  hover:text-red-500 dark:hover:text-red-500" />
                 </button>
               </>

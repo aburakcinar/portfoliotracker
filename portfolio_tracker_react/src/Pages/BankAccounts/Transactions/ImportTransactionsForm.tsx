@@ -1,52 +1,36 @@
 import React, { useState, useRef } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useBankAccount } from "../../../Hooks";
 import {
     draftImportTransactionsFromFileApi,
     ImportTransactionsFromFileCommand
 } from "../../../Api/Transaction.api";
+import {
+    importTransactionGroupsApi,
+    ImportTransactionGroupsCommand,
+    ImportTransactionGroupsResult
+} from "../../../Api/BankTransactions.api";
 import { Button } from "primereact/button";
-import { Toast } from "primereact/toast";
 import { ProgressSpinner } from "primereact/progressspinner";
-import { Timeline } from "primereact/timeline";
 import { IBankAccountTransactionGroupModel } from "../../../Api";
-import { TransactionGroupCard } from "./TransactionGroupCard";
+import { groupTranscationsByExecuteDate, IGroupedTransactions, TransactionGroupList } from "./TransactionGroupList";
 
 export const ImportTransactionsForm: React.FC = () => {
+    const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
     const bankAccount = useBankAccount(id);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [fileName, setFileName] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [isLoaded, setIsLoaded] = useState<boolean>(true);
-    interface GroupedTransactions {
-        date: string;
-        items: IBankAccountTransactionGroupModel[];
-    }
+    const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-    const groupByExecuteDate = (transactions: IBankAccountTransactionGroupModel[]): GroupedTransactions[] => {
-        const groups: { [date: string]: IBankAccountTransactionGroupModel[] } = {};
-        transactions.forEach((tx) => {
-            const date = new Date(tx.executeDate).toISOString().split('T')[0]; // YYYY-MM-DD
-            if (!groups[date]) groups[date] = [];
-            groups[date].push(tx);
-        });
-        return Object.entries(groups)
-            .sort(([a], [b]) => new Date(b).getTime() - new Date(a).getTime()) // latest date first
-            .map(([date, items]) => ({ date, items }));
-    };
-
-    const [groupedDraftTransactions, setGroupedDraftTransactions] = useState<GroupedTransactions[]>(() => {
-        const fakeData = require('./FakeData.json') as IBankAccountTransactionGroupModel[];
-        return groupByExecuteDate(fakeData);
+    const [groupedDraftTransactions, setGroupedDraftTransactions] = useState<IGroupedTransactions[]>(() => {
+        // const fakeData = require('./FakeData.json') as IBankAccountTransactionGroupModel[];
+        // return groupByExecuteDate(fakeData);
+        return [];
     });
 
-    console.log(groupedDraftTransactions);
-
-    // Keep for compatibility, but unused after refactor
-    const [draftTransactions, setDraftTransactions] = useState<IBankAccountTransactionGroupModel[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const toast = useRef<Toast>(null);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
@@ -58,12 +42,6 @@ export const ImportTransactionsForm: React.FC = () => {
 
     const handleFileUpload = async () => {
         if (!selectedFile || !id) {
-            toast.current?.show({
-                severity: "error",
-                summary: "Error",
-                detail: "Please select a file to upload",
-                life: 3000
-            });
             return;
         }
 
@@ -76,60 +54,63 @@ export const ImportTransactionsForm: React.FC = () => {
             };
 
             const result = await draftImportTransactionsFromFileApi(command);
-            setDraftTransactions(result); // keep for compatibility
-            setGroupedDraftTransactions(groupByExecuteDate(result));
+            setGroupedDraftTransactions(groupTranscationsByExecuteDate(result));
             setIsLoaded(true);
-            toast.current?.show({
-                severity: "success",
-                summary: "Success",
-                detail: `${result.length} transactions imported successfully`,
-                life: 3000
-            });
         } catch (error) {
             console.error("Error importing transactions:", error);
-            toast.current?.show({
-                severity: "error",
-                summary: "Error",
-                detail: "Failed to import transactions. Please try again.",
-                life: 3000
-            });
+           
             setIsLoaded(false);
         } finally {
             setIsLoading(false);
         }
     };
 
-    const resetForm = () => {
-        setSelectedFile(null);
-        setFileName("");
-        setIsLoaded(false);
-        setDraftTransactions([]);
-        setGroupedDraftTransactions([]);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
+    const backHandler = () => {
+        // Navigate back to the previous page
+        //window.history.back();
+        navigate(`/bankaccounts/${id}/transactions`);
+        
+    };
+
+    const getSelectedDraftTransactionGroups = (): IBankAccountTransactionGroupModel[] => {
+        return groupedDraftTransactions
+            .flatMap(group => group.items)
+            .filter(item => selectedItems.includes(item.id));
+    };
+
+    const handleImport = async (): Promise<void> => {
+        if (!id) return;
+        
+        const selectedDrafts = getSelectedDraftTransactionGroups();
+        if (selectedDrafts.length === 0) return;
+        
+        try {
+            const command: ImportTransactionGroupsCommand = {
+                bankAccountId: id,
+                transactionGroups: selectedDrafts
+            };
+            
+            const result = await importTransactionGroupsApi(command);
+                        
+            // Reset form if all transactions were imported successfully
+            if (result.rejected === 0) {
+                backHandler();
+            } else {
+                // Remove imported items from the list
+                const remainingItems = groupedDraftTransactions.map(group => ({
+                    ...group,
+                    items: group.items.filter(item => result.rejectedReferences.includes(item.referenceNo))
+                })).filter(group => group.items.length > 0);
+                
+                setGroupedDraftTransactions(remainingItems);
+            }
+        } catch (error) {
+            console.error("Error importing transactions:", error);
         }
     };
 
-    const formatDate = (value: Date) => {
-        return new Date(value).toLocaleDateString("en-GB");
-    };
-
-    const renderItems = (items: IBankAccountTransactionGroupModel[]) => {
-
-        return items.map((item: IBankAccountTransactionGroupModel) => renderItem(item));
-    };
-
-    const renderItem = (item: IBankAccountTransactionGroupModel) => {
-        return <TransactionGroupCard
-            item={item}
-            currencyCode={bankAccount?.currencyCode || "USD"}
-            localeCode={bankAccount?.localeCode || "en-US"}
-        />;
-    };
-
     return (
-        <div className="flex flex-col w-full px-5">
-            <Toast ref={toast} />
+        <div className="flex flex-col w-1/2 px-5">
             <h2 className="text-green pb-4 text-5xl">Transactions - Import</h2>
 
             {bankAccount && (
@@ -143,34 +124,49 @@ export const ImportTransactionsForm: React.FC = () => {
             {!isLoaded && <div className="mb-6">
                 <h3 className="text-xl mb-2">File Selection</h3>
                 <div className="flex flex-col">
-                    <label htmlFor="transaction-file" className="mb-2">Select a transaction file (.csv, .xlsx, .xls)</label>
                     <div className="flex items-center">
+                        {/* Hidden native file input */}
                         <input
                             id="transaction-file"
                             type="file"
                             ref={fileInputRef}
                             onChange={handleFileChange}
                             accept=".csv,.xlsx,.xls"
-                            className="mr-2 p-2 border rounded"
+                            className="hidden"
                             aria-label="Transaction file"
                         />
+                        {/* Visible clickable area showing only file name */}
+                        <div
+                            onClick={() => fileInputRef.current?.click()}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click(); }}
+                            role="button"
+                            tabIndex={0}
+                            className="h-12 w-full border border-green px-3 flex items-center cursor-pointer truncate"
+                            aria-label="Choose file"
+                            title={fileName || 'Select a file...'}
+                        >
+                            <span className="truncate">{fileName || 'Select a file...'}</span>
+                        </div>
+
                         <Button
                             label="Upload"
                             onClick={handleFileUpload}
                             disabled={!selectedFile || isLoading}
-                            className="mr-2"
+                            className="h-12 w-24 border border-green"
                         />
                         <Button
-                            label="Reset"
-                            onClick={resetForm}
-                            className="p-button-secondary"
+                            label="Back"
+                            onClick={backHandler}
+                            className="h-12 w-24 border border-green"
                             disabled={isLoading}
                         />
                     </div>
+                    <label
+                        htmlFor="transaction-file"
+                        className="my-2 text-xs ">Select a transaction file (.csv, .xlsx, .xls)</label>
                 </div>
             </div>
             }
-            {fileName && <p className="mt-2">Selected file: {fileName}</p>}
 
             {isLoading && (
                 <div className="flex justify-center items-center my-4">
@@ -179,23 +175,14 @@ export const ImportTransactionsForm: React.FC = () => {
                 </div>
             )}
 
-
-            <Timeline
-                value={groupedDraftTransactions}
-                align="left"
-                className="w-full"
-                marker={(item) => (
-                    <span className="flex size-2 align-items-center justify-content-center text-white border-circle z-1 shadow-1">
-                        <i className="pi pi-calendar"></i>
-                    </span>
-                )}
-                opposite={(item) => (
-                    <div className="flex flex-col-reverse font-semibold text-right">
-                        {formatDate(item.date)}
-                    </div>
-                )}
-                content={(item: GroupedTransactions) => renderItems(item.items)}
+            <TransactionGroupList 
+                groupedTransactions={groupedDraftTransactions}
+                handleImport={handleImport}
+                currencyCode={bankAccount?.currencyCode}
+                localeCode={bankAccount?.localeCode}
+                isSelectable={true}
             />
+
         </div>
     );
 }

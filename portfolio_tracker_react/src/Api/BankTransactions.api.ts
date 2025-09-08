@@ -11,6 +11,12 @@ export enum TransactionType{
   Fee = 3
 }
 
+export interface ImportTransactionGroupsResult {
+  imported: number;
+  rejected: number;
+  rejectedReferences: string[];
+}
+
 // export interface ITransactionCreateModel {
 //   price: number;
 //   quantity: number;
@@ -57,6 +63,22 @@ export const listBankAccountTransactionsApi = async (
 ): Promise<IBankAccountTransactionGroupModel[]> => {
   var response = await api.get<IBankAccountTransactionGroupModel[]>(
     `transaction/listbybankaccount/${bankAccountId}`
+  );
+
+  return response.data;
+};
+
+export interface ImportTransactionGroupsCommand {
+  bankAccountId: string;
+  transactionGroups: IBankAccountTransactionGroupModel[];
+}
+
+export const importTransactionGroupsApi = async (
+  command: ImportTransactionGroupsCommand
+): Promise<ImportTransactionGroupsResult> => {
+  const response = await api.post<ImportTransactionGroupsResult>(
+    'import/import-transactions',
+    command
   );
 
   return response.data;

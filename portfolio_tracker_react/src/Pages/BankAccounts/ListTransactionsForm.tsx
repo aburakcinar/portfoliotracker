@@ -30,20 +30,20 @@ export const ListTransactionsForm: React.FC<IListTransactionsFormProps> = (
 
   const amountItemTemplate = (item: IBankAccountTransactionGroupModel) => {
     const divClassNames = classNames(
-      { "text-emerald-500": item.amount >= 0 },
-      { "text-red-500": item.amount < 0 }
+      { "text-emerald-500": item.transactions[0]?.price >= 0 },
+      { "text-red-500": item.transactions[0]?.price < 0 }
     );
 
-    return <span className={divClassNames}>{item.amount.toFixed(2)}</span>;
+    return <span className={divClassNames}>{item.transactions[0]?.price.toFixed(2)}</span>;
   };
 
   const balanceItemTemplate = (item: IBankAccountTransactionGroupModel) => {
     const divClassNames = classNames(
-      { "text-emerald-500": item.balance >= 0 },
-      { "text-red-500": item.balance < 0 }
+      { "text-emerald-500": item.transactions[0]?.price >= 0 },
+      { "text-red-500": item.transactions[0]?.price < 0 }
     );
 
-    return <span className={divClassNames}>{item.balance.toFixed(2)}</span>;
+    return <span className={divClassNames}>{item.transactions[0]?.price.toFixed(2)}</span>;
   };
 
   return (
