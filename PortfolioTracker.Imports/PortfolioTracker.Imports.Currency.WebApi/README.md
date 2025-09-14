@@ -45,3 +45,10 @@ For production environments, use environment variables instead of user secrets:
 - `INFLUXDB__ORG` - InfluxDB organization name
 
 Note: Double underscores (`__`) in environment variable names represent the colon (`:`) separator in configuration keys.
+
+
+### Docker
+
+To build the Docker image:
+
+docker build -f PortfolioTracker.Imports.Currency.WebApi/Dockerfile -t portfoliotracker.imports.currency.webapi:latest --build-arg BUILD_CONFIGURATION=Release .
